@@ -92,3 +92,64 @@ and the dev-dependency block). No feature changes were needed; the `x11` /
 - `cargo build` — clean, no warnings.
 - `cargo build --examples --tests` — clean, no warnings.
 - `cargo test` — 12 unit tests + 4 doc-tests pass.
+
+---
+
+# Port notes: bevy 0.18 -> 0.19
+
+Branch `0.19`, based on the `0.18` branch.
+
+## Dependency change
+
+`Cargo.toml`: bevy bumped to `0.19.0` from crates.io (both the main dependency
+and the dev-dependency block). No feature changes were needed; the `x11` /
+`bevy_winit` setup from earlier ports still applies.
+
+## Source changes (`src/`)
+
+1. **`SystemState::get` / `SystemState::get_mut` now return `Result`** (`system.rs`).
+   In 0.19 system-param fetching returns
+   `Result<_, SystemParamValidationError>` (validation moved to fetch time)
+   instead of panicking. Three call sites updated:
+   - `ComponentFilter::filter` — `self.get(world)` matched; on `Err` returns an
+     empty `SmallVec` (no entities selected).
+   - `prepare` — `params.get(world)` wrapped in a `let Ok(..) else { return; }`.
+   - `watch_tracked_entities` — `query_state.get_mut(world)` wrapped in a
+     `let Ok(..) else { continue; }`.
+
+2. **`TextFont.font`: `Handle<Font>` -> `FontSource`** (`property/impls.rs`,
+   `FontProperty`). The text engine moved from Cosmic Text to Parley; `font` is
+   now a `FontSource` enum (`Handle` / `Family`). Updated to
+   `asset_server.load::<Font>(cache).into()` (`Handle<Font>: Into<FontSource>`).
+
+3. **`TextFont.font_size`: `f32` -> `FontSize`** (`property/impls.rs`,
+   `FontSizeProperty`). `font_size` is now a `FontSize` wrapper enum
+   (`Px` / `Rem` / `Em` / `Vw` / `Vh` / `VMin` / ...). CSS `font-size` values are
+   pixel sizes, so the parsed `f32` is wrapped as `FontSize::Px(*cache)`.
+
+## Source changes (`examples/`)
+
+- `simple_ui.rs` and `theme.rs` construct `TextFont` literals: every
+  `font: asset_server.load("...")` gained `.into()`, and every
+  `font_size: <f32>` was wrapped in `FontSize::Px(...)`. Same change as the
+  library `TextFont` migration above.
+
+## Already-compatible (no change needed)
+
+- `BorderColor` API (per-side / `all`) unchanged in 0.19.
+- `Justify`, `MessageReader`, `AssetEventSystems`,
+  `HierarchyPropagatePlugin::new(...)`, `ComponentTicks` import,
+  `AssetLoader: TypePath`, `LoadContext::path()` from earlier ports all
+  unchanged in 0.19.
+- The "Resources are now Components" 0.19 change did not require edits here: the
+  `ComponentFilter` query is `Query<Entity, With<T>>` (filtered by the user
+  component, so resource entities don't leak in), and the crate has no broad
+  unfiltered `Query<Entity>` / `Query<()>` over the world.
+- `AssetServer::load` still accepts `&str` / `impl Into<AssetPath>` paths; no
+  `*_str` rename was needed for the call sites this crate uses.
+
+## Verification (0.19)
+
+- `cargo build` — clean, no warnings.
+- `cargo build --examples --tests` — clean, no warnings.
+- `cargo test` — 12 unit tests + 4 doc-tests pass.

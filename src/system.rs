@@ -32,7 +32,10 @@ pub(crate) trait ComponentFilter {
 
 impl<'w, 's, T: Component> ComponentFilter for SystemState<Query<'w, 's, Entity, With<T>>> {
     fn filter(&mut self, world: &World) -> SmallVec<[Entity; 8]> {
-        self.get(world).iter().collect()
+        match self.get(world) {
+            Ok(query) => query.iter().collect(),
+            Err(_) => SmallVec::new(),
+        }
     }
 
     fn get_change_ticks(&self, world: &World, entity: Entity) -> Option<ComponentTicks> {
@@ -79,7 +82,9 @@ impl PrepareParams {
 pub(crate) fn prepare(world: &mut World) {
     world.resource_scope(|world, mut params: Mut<PrepareParams>| {
         world.resource_scope(|world, mut registry: Mut<ComponentFilterRegistry>| {
-            let css_query = params.get(world);
+            let Ok(css_query) = params.get(world) else {
+                return;
+            };
             let state = prepare_state(world, css_query, &mut registry);
 
             if state.has_any_selected_entities() {
@@ -416,7 +421,9 @@ pub(crate) fn watch_tracked_entities(world: &mut World) {
     if !changed_assets.is_empty() {
         let mut query_state: SystemState<Query<&mut StyleSheet>> = SystemState::new(world);
         for asset_id in changed_assets {
-            let mut query = query_state.get_mut(world);
+            let Ok(mut query) = query_state.get_mut(world) else {
+                continue;
+            };
             for mut stylesheet in query.iter_mut() {
                 if stylesheet.handles().iter().any(|h| h.id() == asset_id) {
                     debug!("Refreshing sheet {:?} due to changed entities", stylesheet);

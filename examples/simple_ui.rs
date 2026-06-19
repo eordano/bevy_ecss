@@ -58,8 +58,8 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
                                 .spawn((
                                     Text::new("Text Example"),
                                     TextFont {
-                                        font: asset_server.load("fonts/FiraSans-Bold.ttf"),
-                                        font_size: 30.0,
+                                        font: asset_server.load("fonts/FiraSans-Bold.ttf").into(),
+                                        font_size: bevy::prelude::FontSize::Px(30.0),
                                         ..Default::default()
                                     },
                                     TextColor(Color::WHITE),
@@ -90,8 +90,8 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
                         .spawn((
                             Text::new("Scrolling list"),
                             TextFont {
-                                font: asset_server.load("fonts/FiraSans-Bold.ttf"),
-                                font_size: 25.,
+                                font: asset_server.load("fonts/FiraSans-Bold.ttf").into(),
+                                font_size: bevy::prelude::FontSize::Px(25.),
                                 ..Default::default()
                             },
                             TextColor(Color::WHITE),
@@ -140,8 +140,9 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
                                                 Text::new(format!("Item {i}")),
                                                 TextFont {
                                                     font: asset_server
-                                                        .load("fonts/FiraSans-Bold.ttf"),
-                                                    font_size: 20.,
+                                                        .load("fonts/FiraSans-Bold.ttf")
+                                                        .into(),
+                                                    font_size: bevy::prelude::FontSize::Px(20.),
                                                     ..Default::default()
                                                 },
                                                 TextColor(Color::WHITE),

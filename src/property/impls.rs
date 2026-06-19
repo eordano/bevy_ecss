@@ -306,7 +306,7 @@ mod text {
             asset_server: &AssetServer,
             _commands: &mut Commands,
         ) {
-            components.font = asset_server.load(cache);
+            components.font = asset_server.load::<Font>(cache).into();
         }
     }
 
@@ -337,7 +337,7 @@ mod text {
             _asset_server: &AssetServer,
             _commands: &mut Commands,
         ) {
-            components.font_size = *cache;
+            components.font_size = bevy::prelude::FontSize::Px(*cache);
         }
     }
 
