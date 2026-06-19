@@ -7,7 +7,7 @@ use bevy::{
     platform::collections::HashMap,
     prelude::{
         AssetEvent, AssetId, Assets, Changed, Children, Component, Deref, DerefMut, Entity,
-        EventReader, Mut, Name, Query, Res, ResMut, Resource, With, World,
+        MessageReader, Mut, Name, Query, Res, ResMut, Resource, With, World,
     },
     ui::{ComputedNode, Interaction},
 };
@@ -371,7 +371,7 @@ fn get_children_recursively(
 
 /// Auto reapply style sheets when hot reloading is enabled
 pub(crate) fn hot_reload_style_sheets(
-    mut assets_events: EventReader<AssetEvent<StyleSheetAsset>>,
+    mut assets_events: MessageReader<AssetEvent<StyleSheetAsset>>,
     mut q_sheets: Query<&mut StyleSheet>,
 ) {
     for evt in assets_events.read() {

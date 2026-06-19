@@ -1,6 +1,6 @@
 [package]
 name = "bevy_ecss"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2021"
 categories = ["game-development", "gui", "web-programming"]
 description = "Allows using a subset of CSS to interact with Bevy ECS"
@@ -12,7 +12,7 @@ repository = "https://github.com/afonsolage/bevy_ecss"
 
 [dependencies]
 
-bevy = { git = "https://github.com/robtfm/bevy", branch = "release-0.16-dcl", default-features = false, features = [
+bevy = { version = "0.17.3", default-features = false, features = [
     "std",
     "bevy_log",
     "bevy_ui",
@@ -27,7 +27,7 @@ thiserror = "1.0.50"
 ahash = "*"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
-bevy = { git = "https://github.com/robtfm/bevy", branch = "release-0.16-dcl", default-features = false, features = [
+bevy = { version = "0.17.3", default-features = false, features = [
     "std",
     "bevy_log",
     "bevy_ui",
@@ -36,6 +36,7 @@ bevy = { git = "https://github.com/robtfm/bevy", branch = "release-0.16-dcl", de
     "bevy_render",
     "bevy_window",
     "bevy_winit",
+    "x11",
     "multi_threaded",
     "file_watcher",
     "png",

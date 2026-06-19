@@ -341,13 +341,13 @@ mod text {
         }
     }
 
-    /// Applies the `text-align` property on [`Text::horizontal`](`JustifyText`) components.
+    /// Applies the `text-align` property on [`Text::horizontal`](`Justify`) components.
     #[derive(Default)]
     pub struct TextAlignProperty;
 
     impl Property for TextAlignProperty {
         // Using Option since Cache must impl Default, which  doesn't
-        type Cache = Option<JustifyText>;
+        type Cache = Option<Justify>;
         type Components = &'static mut TextLayout;
         type Filters = With<ComputedNode>;
 
@@ -358,9 +358,9 @@ mod text {
         fn parse<'a>(values: &PropertyValues) -> Result<Self::Cache, EcssError> {
             if let Some(ident) = values.identifier() {
                 match ident {
-                    "left" => return Ok(Some(JustifyText::Left)),
-                    "center" => return Ok(Some(JustifyText::Center)),
-                    "right" => return Ok(Some(JustifyText::Right)),
+                    "left" => return Ok(Some(Justify::Left)),
+                    "center" => return Ok(Some(Justify::Center)),
+                    "right" => return Ok(Some(Justify::Right)),
                     _ => (),
                 }
             }

@@ -10,7 +10,7 @@ mod system;
 use std::{error::Error, fmt::Display};
 
 use bevy::{
-    app::{First, HierarchyPropagatePlugin}, asset::AssetEvents, ecs::{query::Or, schedule::IntoScheduleConfigs, system::SystemState}, prelude::{
+    app::{First, HierarchyPropagatePlugin}, asset::AssetEventSystems, ecs::{query::Or, schedule::IntoScheduleConfigs, system::SystemState}, prelude::{
         AssetApp, Button, Component, Entity, Plugin, PostUpdate, PreUpdate, Query, SystemSet, With,
     }, text::{TextColor, TextFont, TextSpan}, ui::{
         widget::{ImageNode, Text},
@@ -128,13 +128,13 @@ impl Plugin for EcssPlugin {
         register_properties(app);
 
         if self.hot_reload {
-            app.configure_sets(First, EcssHotReload.in_set(AssetEvents))
+            app.configure_sets(First, EcssHotReload.in_set(AssetEventSystems))
                 .add_systems(First, system::hot_reload_style_sheets.in_set(EcssHotReload));
         }
 
         app.add_plugins((
-            HierarchyPropagatePlugin::<TextFont, Or<(With<Text>, With<TextSpan>)>>::default(),
-            HierarchyPropagatePlugin::<TextColor, Or<(With<Text>, With<TextSpan>)>>::default(),
+            HierarchyPropagatePlugin::<TextFont, Or<(With<Text>, With<TextSpan>)>>::new(PostUpdate),
+            HierarchyPropagatePlugin::<TextColor, Or<(With<Text>, With<TextSpan>)>>::new(PostUpdate),
         ));
     }
 }
