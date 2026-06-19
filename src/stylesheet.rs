@@ -79,7 +79,7 @@ pub struct StyleRule {
     pub properties: HashMap<String, PropertyValues>,
 }
 
-#[derive(Default)]
+#[derive(Default, bevy::reflect::TypePath)]
 pub(crate) struct StyleSheetLoader;
 
 #[derive(Debug, Error)]
@@ -106,7 +106,10 @@ impl AssetLoader for StyleSheetLoader {
             reader.read_to_end(&mut bytes).await?;
             let content = std::str::from_utf8(&bytes)?;
             let stylesheet =
-                StyleSheetAsset::parse(load_context.path().to_str().unwrap_or_default(), content);
+                StyleSheetAsset::parse(
+                    load_context.path().path().to_str().unwrap_or_default(),
+                    content,
+                );
             Ok(stylesheet)
         })
     }

@@ -1,6 +1,6 @@
 use bevy::{
     ecs::{
-        component::ComponentTicks,
+        change_detection::ComponentTicks,
         system::{SystemParam, SystemState},
     },
     log::{debug, error, trace},

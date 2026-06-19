@@ -43,8 +43,52 @@ what bevy-explorer enables. This only affects examples/tests, not the library.
 - No `ScrollPosition` or `UiSystem`/`UiSystems` usages exist in this crate, so
   those 0.17 migrations did not apply.
 
-## Verification
+## Verification (0.17)
 
 - `cargo build` — clean, no warnings.
 - `cargo build --examples --tests` — clean.
+- `cargo test` — 12 unit tests + 4 doc-tests pass.
+
+---
+
+# Port notes: bevy 0.17 -> 0.18
+
+Branch `0.18`, based on the `0.17` branch.
+
+## Dependency change
+
+`Cargo.toml`: bevy bumped to `0.18.1` from crates.io (both the main dependency
+and the dev-dependency block). No feature changes were needed; the `x11` /
+`bevy_winit` setup from 0.17 still applies.
+
+## Source changes (all in `src/`)
+
+1. **`ComponentTicks` moved module** (`system.rs`).
+   `bevy::ecs::component::ComponentTicks` -> `bevy::ecs::change_detection::ComponentTicks`.
+   In 0.18 the tick types live under `change_detection` (re-exported via
+   `change_detection::tick`). Only the import path changed; the trait method
+   `get_change_ticks` returning `Option<ComponentTicks>` is unchanged.
+
+2. **`AssetLoader` now requires `TypePath`** (`stylesheet.rs`).
+   `bevy_asset` 0.18 added a `TypePath` bound to the `AssetLoader` trait. Added
+   `bevy::reflect::TypePath` to the derive on `StyleSheetLoader`.
+
+3. **`LoadContext::path()` returns `&AssetPath` instead of `&Path`** (`stylesheet.rs`).
+   `AssetPath` has no `to_str()`. Updated to `load_context.path().path().to_str()`
+   (the inner `AssetPath::path()` yields the `&Path`).
+
+## Already-compatible (no change needed)
+
+- `BorderColor::all(*cache)` in `BorderColorProperty` — unchanged in 0.18.
+- The 0.18 UI migrations (`BorderRadius` becoming a `Node` field, `LineHeight`
+  becoming a separate component, `ScrollPosition`, `BorderRect`/`TextLayoutInfo`
+  field reshapes) do not apply: this crate uses none of those types. Only
+  `BorderColor` is touched among UI components.
+- `MessageReader` / `AssetEventSystems` / `HierarchyPropagatePlugin::new(...)` /
+  `Justify` from the 0.17 port are all unchanged in 0.18.
+
+## Verification (0.18)
+
+- `cargo build` — clean, no warnings.
+- `cargo build --examples --tests` — clean, no warnings.
 - `cargo test` — 12 unit tests + 4 doc-tests pass.
